@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "status": "ok",
+  "producer": {
+    "tool": "recognize_ui_components",
+    "model": "Qwen3_5_397B_A17B_w8a8_single",
+    "invocationId": "5f9f6cca-b789-4e82-ae05-cbcecff80891",
+    "createdAt": "2026-12-11T03:03:28.581Z"
+  },
+  "inputs": {
+    "image": {
+      "path": ".ui-debug/screenshot_3.jpeg",
+      "sha256": "4c90235dcbb50d98ef770d8c09d0c50d9549ab0c4c44f88a5327b7703099c12f"
+    },
+    "requirements": {
+      "text": "这是 HarmonyOS 应用截图。请描述：1) 页面上可见的文本元素及其内容（标题、按钮、输入框占位符、提示语）；2) 输入框的位置（相对整个屏幕的百分比坐标）和当前内容；3) 是否有键盘弹出、输入框是否有光标；4) 页面整体布局状态（是否锁屏、是否正常显示应用内容）。",
+      "sha256": "12f5626dbd5d46e6dc57851fd18686f649509a7c9164c2dbfa7d1c2c5df83099"
+    }
+  },
+  "analysis": {
+    "canvas": {
+      "width": 853,
+      "height": 1888
+    },
+    "visible_components": [
+      {
+        "id": "component-1",
+        "name": "页面标题",
+        "visual_evidence": "屏幕顶部显示的粗体文本 'Sunshine 串流客户端'",
+        "component_candidates": [
+          {
+            "name": "Text",
+            "confidence": 0.95,
+            "reason": "用于显示页面标题的静态文本组件，通常配合 fontWeight 属性加粗。"
+          }
+        ]
+      },
+      {
+        "id": "component-2",
+        "name": "IP 地址输入框",
+        "visual_evidence": "位于标题下方左侧的圆角矩形区域，内部显示灰色提示文本 '主机 IP，如 192.168.1.10'",
+        "component_candidates": [
+          {
+            "name": "TextInput",
+            "confidence": 0.9,
+            "reason": "用于接收用户输入的 IP 地址，placeholder 属性显示提示文本。"
+          },
+          {
+            "name": "TextField",
+            "confidence": 0.8,
+            "reason": "ArkUI 中用于单行文本输入的组件，常用于此类表单输入场景。"
+          }
+        ]
+      },
+      {
+        "id": "component-3",
+        "name": "添加按钮",
+        "visual_evidence": "位于输入框右侧的蓝色圆角矩形，包含白色文本 '添加'",
+        "component_candidates": [
+          {
+            "name": "Button",
+            "confidence": 0.95,
+            "reason": "典型的行动按钮样式，蓝色背景配白色文字，用于触发添加操作。"
+          }
+        ]
+      },
+      {
+        "id": "component-4",
+        "name": "空状态提示",
+        "visual_evidence": "页面中央显示的灰色文本 '暂无主机，输入 Sunshine 主机 IP 添加'",
+        "component_candidates": [
+          {
+            "name": "Text",
+            "confidence": 0.9,
+            "reason": "用于显示列表为空时的说明性文本。"
+          },
+          {
+            "name": "EmptyView",
+            "confidence": 0.8,
+            "reason": "虽然视觉上像 Text，但在列表为空时，通常使用专门的 EmptyView 组件或包含图标和文本的组合组件来展示空状态。"
+          }
+        ]
+      }
+    ],
+    "global_observations": [
+      "页面采用垂直线性布局（Column），顶部为标题，中间为输入操作区，下方为内容展示区（当前为空状态）。",
+      "输入框与按钮水平排列（Row），位于页面上部。"
+    ],
+    "uncertainties": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Sunshine 串流客户端"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Sunshine 串流客户端"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Sunshine串流"
+    }
+  ]
+}
