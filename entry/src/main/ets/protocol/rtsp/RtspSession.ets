@@ -83,6 +83,7 @@ export class RtspSession {
   private encrypted: boolean = false;
   private target: string = '';
   private authority: string = '';
+  private rtspPort: number = 48010;
   private cseq: number = 0;
   private sendSeq: number = 0;
   private recvSeq: number = 0;
@@ -119,6 +120,7 @@ export class RtspSession {
         port = parsed;
       }
     }
+    this.rtspPort = port;
 
     const result = new RtspHandshakeResult();
     result.videoPort = this.cfg.videoPort;
@@ -126,7 +128,10 @@ export class RtspSession {
     result.controlPort = this.cfg.controlPort;
 
     try {
+      hilog.info(DOMAIN, 'RtspSession', 'handshake start: url=%{public}s port=%{public}d',
+        this.cfg.sessionUrl, port);
       await this.connect(port);
+      hilog.info(DOMAIN, 'RtspSession', 'tcp connected');
 
       onStep(RtspStep.OPTIONS);
       await this.assertOk(await this.transact(
@@ -287,8 +292,34 @@ export class RtspSession {
   }
 
   private async transact(request: string): Promise<RtspResponse> {
+    // Sunshine 每处理完一条 RTSP 消息即 shutdown 连接（rtsp.cpp handle_msg），
+    // 因此每个请求必须新建 TCP 连接（与 moonlight-common-c 的重连行为一致）。
+    if (this.tcp === null) {
+      await this.connect(this.rtspPort);
+    }
     await this.send(request);
-    return await this.receive();
+    const resp = await this.receive();
+    await this.closeConnection();
+    return resp;
+  }
+
+  private async closeConnection(): Promise<void> {
+    const t = this.tcp;
+    this.tcp = null;
+    if (this.chunkResolver !== null) {
+      const r = this.chunkResolver;
+      this.chunkResolver = null;
+      r(null);
+    }
+    this.chunks = [];
+    this.pending = new Uint8Array(0);
+    if (t !== null) {
+      t.off('message');
+      t.off('close');
+      t.off('error');
+      await t.close().catch((err: BusinessError) => {
+      });
+    }
   }
 
   private async send(plaintext: string): Promise<void> {
@@ -455,6 +486,7 @@ export class RtspSession {
     RtspSession.attr(out, 'x-nv-video[0].clientRefreshRateX100', `${this.cfg.fps * 100}`);
     RtspSession.attr(out, 'x-nv-audio.surround.numChannels', '2');
     RtspSession.attr(out, 'x-nv-audio.surround.channelMask', '3');
+    RtspSession.attr(out, 'x-nv-audio.surround.AudioQuality', '1');
     RtspSession.attr(out, 'x-nv-aqos.packetDuration', '5');
     RtspSession.attr(out, 'x-nv-video[0].encoderCscMode', '0');
     return out.join('');

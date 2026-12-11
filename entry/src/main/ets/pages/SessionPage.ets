@@ -62,6 +62,11 @@ export struct SessionPage {
       this.host = host;
       const rikey = RandomSource.bytes(16);
       const rikeyid = NvHttp.riKeyIdString(rikey);
+      // 结束主机側可能残留的旧会话，避免 /launch 返回 400
+      try {
+        await NvHttp.cancel(host, identity);
+      } catch (e) {
+      }
       this.status = `正在启动应用「${this.title}」（/launch）…`;
       const launchRes = await NvHttp.launch(host, identity, this.appId,
         Codec.toHex(rikey), rikeyid, 1280, 720, 60);
